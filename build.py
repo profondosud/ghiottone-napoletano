@@ -119,7 +119,7 @@ def home(l,base):
 <div class="hero-b"><a class="btn" href="{h}carta/">{t["ver"]}</a><button class="btn btn-g" data-book>{t["reservar"]}</button></div>
 </div></section>
 <section class="man" id="historia"><h2 data-split>{t["wel"]}</h2><p class="wel">{t["welP"]}</p><p class="mp" data-man>{t["man"]}</p></section>
-<section class="masa"><div class="masa-ph img-r">{img("masa",t["masaP"][:60],base,"(min-width:900px) 58vw, 100vw")}</div><div class="masa-t"><h2><b data-count="72">72</b><span>{t["masaH"]}</span></h2><p>{t["masaP"]}</p></div>
+<section class="masa"><div class="masa-ph img-r">{img("masa",t["ver3"][0][0],base,"(min-width:900px) 58vw, 100vw")}</div><div class="masa-t"><h2><b data-count="72">72</b><span>{t["masaH"]}</span></h2><p>{t["masaP"]}</p></div>
 <ul class="facts">{"".join(f"<li><b>{a}</b>{b}</li>" for a,b in t["masaF"])}</ul></section>
 <section class="ver"><h2 data-split>{t["verH"]}</h2><ol>{"".join(f"<li><h3>{a}</h3><p>{b}</p></li>" for a,b in t["ver3"])}</ol></section>
 <section class="platos"><div class="hd"><h2 data-split>{t["platosH"]}</h2><a class="lk" href="{h}carta/">{t["todos"]}</a></div><ul class="rail" tabindex="0" aria-label="{t["platosH"]}">{cards}</ul><div class="bar" aria-hidden="true"><i></i></div></section>
