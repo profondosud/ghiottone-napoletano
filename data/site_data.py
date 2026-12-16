@@ -1,6 +1,6 @@
 """DATI DEL RISTORANTE — telefoni, orari, link. Dopo ogni modifica: python3 build.py"""
 DEMO = True   # True = i motori di ricerca NON indicizzano (demo). Mettere False quando il sito va sul dominio definitivo.
-DOMAIN = "https://ilghiottonenapoletanovlc.es"
+DOMAIN = "https://profondosud.github.io/ghiottone-napoletano" if DEMO else "https://ilghiottonenapoletanovlc.es"
 EMAIL = "ilghiottonenapoletanovlc@gmail.com"
 INSTAGRAM = "https://www.instagram.com/ilghiottonenapoletano/"
 FACEBOOK = "https://www.facebook.com/ilghiottonenapoletano"

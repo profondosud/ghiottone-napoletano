@@ -66,7 +66,7 @@ if($(".sw")){
   addEventListener("scroll",spy,{passive:true});spy();
 }
 /* ---------- galleria ---------- */
-const lb=$(".lb");if(lb){const bs=$$("[data-ph]"),im=$("img",lb);let k=0;
+const lb=$(".lbx");if(lb){const bs=$$("[data-ph]"),im=$("img",lb);let k=0;
   const show=i=>{k=(i+bs.length)%bs.length;const s=$("img",bs[k]);im.src=s.src.replace(/-[sml]\.webp/,"-l.webp");im.alt=s.alt;$("p",lb).textContent=s.alt};
   bs.forEach((b,i)=>b.onclick=()=>{show(i);lb.showModal()});$$("[data-lb]",lb).forEach(b=>b.onclick=()=>+b.dataset.lb?show(k+ +b.dataset.lb):lb.close());
   lb.addEventListener("keydown",e=>{if(e.key==="ArrowRight")show(k+1);if(e.key==="ArrowLeft")show(k-1)});lb.addEventListener("click",e=>{if(e.target===lb)lb.close()});
@@ -98,12 +98,12 @@ const start=()=>{
       .from(".hero-b>*",{y:40,opacity:0,duration:.8,stagger:.08},1.35).timeScale(fast);
     gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:hero,start:"top top",end:"bottom bottom",scrub:true,invalidateOnRefresh:true}})
       .to(sky,{y:()=>-sky.offsetHeight-20,duration:.8},0)
-      .to(".photo",{y:()=>FINE?0:-innerHeight*.1,scale:FINE?1.08:1.16,duration:1},0);
+      .to(".photo",{y:()=>FINE?0:-innerHeight*.12,scale:FINE?1.08:1.34,duration:1},0);
   }else done();
   $$("[data-split]").forEach(h=>SplitText.create(h,{type:"lines,words",mask:"lines",linesClass:"spl",autoSplit:true,onSplit:s=>gsap.from(s.words,{yPercent:135,duration:1.1,ease:"expo.out",stagger:.05,scrollTrigger:{trigger:h,start:"top 90%",once:true}})}));
   $$("[data-man]").forEach(p=>{const s=SplitText.create(p,{type:"words"});gsap.fromTo(s.words,{opacity:.2},{opacity:1,stagger:.1,ease:"none",scrollTrigger:{trigger:p,start:"top 78%",end:"bottom 55%",scrub:true}})});
   $$(".img-r").forEach(b=>{const i=$("img",b);gsap.fromTo(b,{clipPath:"inset(0 0 100% 0)"},{clipPath:"inset(0 0 0% 0)",duration:1.3,ease:"expo.out",scrollTrigger:{trigger:b,start:"top 88%",once:true}});gsap.from(i,{scale:1.16,duration:1.6,ease:"expo.out",scrollTrigger:{trigger:b,start:"top 88%",once:true}})});
-  $$("[data-count]").forEach(e=>{const o={v:0};gsap.to(o,{v:+e.dataset.count,ease:"none",onUpdate:()=>e.textContent=Math.round(o.v),scrollTrigger:{trigger:e,start:"top 95%",end:"top 60%",scrub:.5}})});
+  $$("[data-count]").forEach(e=>{const o={v:0};gsap.to(o,{v:+e.dataset.count,duration:1.8,ease:"power2.out",onUpdate:()=>e.textContent=Math.round(o.v),scrollTrigger:{trigger:e,start:"top 88%",once:true}})});
   const up=(s,t,x={})=>gsap.utils.toArray(s).length&&gsap.from(s,{y:46,opacity:0,duration:1,ease:"expo.out",stagger:.09,scrollTrigger:{trigger:t||s,start:"top 88%",once:true},...x});
   up(".facts li",".facts");up(".dish",".rail",{y:0,x:90});up(".ver li",".ver ol");up(".rl li",".rl");up(".gal li",".gal ul",{scale:.94,y:60});$(".cert")&&gsap.from(".cert img",{rotate:9,y:120,opacity:0,duration:1.2,ease:"expo.out",scrollTrigger:{trigger:".cert",start:"top 92%",once:true}});up(".ppl button",".ppl",{scale:.7});$$(".sede").forEach(s=>up([s],s));
   if($(".band-ph img"))gsap.fromTo(".band-ph img",{scale:1.14},{scale:1,ease:"none",scrollTrigger:{trigger:".band",start:"top bottom",end:"top top",scrub:true}});

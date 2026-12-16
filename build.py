@@ -11,7 +11,7 @@ V=hashlib.md5((R/"src/style.css").read_bytes()+(R/"src/app.js").read_bytes()).he
 RIDGE="C105 212 228 124 305 54C342 117 382 136 430 136C544 136 561 10 663 10C772 12 860 124 1000 264"
 SKY=f'M0 0V278{RIDGE}V0Z'; LAND=f'M0 278{RIDGE}V301H0Z'
 PAGES=[("home",""),("carta","carta/"),("sedes","sedes/")]
-DIM={"mortadella":(1920,1280),"masa":(1344,816),"fachada":(1014,452),"postres":(1317,896)}
+DIM={"mortadella":(1920,1280),"fritti":(1920,1280),"masa":(1344,816),"fachada":(1014,452),"postres":(1317,896)}
 from urllib.parse import quote_plus
 def price(p,l): return (f"€{p:.2f}" if l=="en" else f"{p:.2f} €".replace(".",","))
 def eur(s,l):
@@ -51,7 +51,7 @@ def shell(l,key,body,base,title,desc):
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
 {'<meta name="robots" content="noindex">' if DEMO else ''}
 <link rel="canonical" href="{DOMAIN}/{"" if l=="es" else l+"/"}{path}">{alt}
-<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:image" content="{DOMAIN}/assets/img/og.jpg"><meta property="og:type" content="restaurant">
+<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:image" content="{DOMAIN}/assets/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="{DOMAIN}/{"" if l=="es" else l+"/"}{path}"><meta property="og:site_name" content="Il Ghiottone Napoletano"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="restaurant">
 <meta name="theme-color" content="#0b0a0a"><link rel="icon" href="{base}assets/img/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{base}assets/img/icon-180.png">
 <link rel="preload" href="{base}assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <script>(function(d){{d.classList.add("js");var i=0;{intro}setTimeout(function(){{d.classList.add("ready");d.classList.remove("intro")}},i?6000:2600)}})(document.documentElement)</script>
@@ -106,13 +106,14 @@ def desc(i,l,td=False):
         x=", ".join(ING[k][LI[l]] for k in i["ing"]); return x[0].upper()+x[1:]
     d=i["td"] if td and i["td"] else i["d"]; return d[LI[l]]
 
-GAL=["sala","burrata","panuozzo","rigatoni","bruschetta","pesto","postres"]
+GAL=["sala","fachada","panuozzo","rigatoni","bruschetta","pesto","postres"]
 def home(l,base):
     t=T[l]; h={"es":base,"it":base+"it/","en":base+"en/"}[l]
-    dishes=[("montanara","Tris di Montanara"),("carbonara","Carbonara"),("mortadella","Mortadella e Pistacchio"),("cannolo","Cannolo Siciliano")]
-    cards="".join(f'<li class="dish"><div class="ph">{img(a,n,base,"(min-width:900px) 46vw, 84vw")}</div><div class="cap"><h3>{e(n)}</h3><b>{price((pasta if n=="Carbonara" else find(n))["p"],l)}</b><p>{e(desc(pasta if n=="Carbonara" else find(n),l))}</p></div></li>' for a,n in dishes for pasta in [next(i for i in MENU[1]["items"] if i["n"]=="Carbonara")])
+    dishes=[("montanara","Tris di Montanara"),("carbonara","Carbonara"),("burrata","Burrata"),("cannolo","Cannolo Siciliano")]
+    allit={i["n"]:i for q in MENU if q["id"]!="pizzas" for i in q["items"]}; bur=allit["Burrata Croccante"]
+    cards="".join(f'<li class="dish"><div class="ph">{img(a,n,base,"(min-width:900px) 46vw, 84vw")}</div><div class="cap"><h3>{e(n)}</h3><p>{e(desc(bur,l,True) if n=="Burrata" else desc(allit[n],l))}</p></div></li>' for a,n in dishes)
     return f'''<section class="hero"><div class="pin">
-<div class="photo">{img("mortadella",t["foto"],base,"(min-width:900px) 100vw, 125vw",False)}</div>
+<div class="photo">{img("mortadella",t["foto"],base,"(min-width:900px) 108vw, 172vw",False)}</div>
 <div class="ground" aria-hidden="true"><svg viewBox="0 0 1000 300" preserveAspectRatio="none"><path d="{LAND}"/></svg><i></i></div>
 <div class="sky"><div class="sky-t"><h1 class="h-{l}"><span>{t["h1"][0]}</span> <span>{t["h1"][1]}</span></h1><p class="lead">{t["lead"]}</p></div>
 <svg class="ridge" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path class="fill" d="{SKY}"/><path class="line" pathLength="1" d="M0 278{RIDGE}"/></svg></div>
@@ -127,11 +128,11 @@ def home(l,base):
 <section class="gal" id="galeria"><h2 data-split>{t["galH"]}</h2><ul>{"".join(f'<li><button data-ph="{i}">{img(n,a,base,"(min-width:900px) 50vw, 100vw" if i==0 else "(min-width:900px) 25vw, 50vw")}</button></li>' for i,(n,a) in enumerate(zip(GAL,t["galA"])))}</ul></section>
 <section class="rev" id="resenas"><svg class="edge" viewBox="0 0 1000 300" aria-hidden="true"><path d="{LAND}"/></svg><div class="rev-i"><h2 data-split>{t["revH"]}</h2>
 <div class="rev-g"><p class="nota"><b>{GOOGLE[0].replace(",",".") if l=="en" else GOOGLE[0]}</b><span>{t["revG"].format(n=GOOGLE[1].replace(".",",") if l=="en" else GOOGLE[1])}</span></p><a class="lk" href="{maps(SEDI[0])}" rel="noopener">{t["revA"]}</a></div>
-<ul class="rl" tabindex="0" aria-label="{t["revH"]}">{"".join(f'<li><blockquote lang="{g}">{e(x)}</blockquote><p><b>{e(n)}</b>Google, {d[:4]}</p></li>' for n,g,d,x in REVIEWS)}</ul>
+<ul class="rl" tabindex="0" aria-label="{t["revH"]}">{"".join(f'<li><blockquote lang="{g}">{e(x)}</blockquote><p><b>{e(n)}</b>Google, {d[:4]}</p></li>' for n,g,d,x in sorted(REVIEWS,key=lambda r:r[1]!=("it" if l=="it" else "es")))}</ul>
 <figure class="cert"><img src="{base}assets/img/restaurant-guru-2023.webp" width="828" height="1210" alt="{t["cert"]}" loading="lazy" decoding="async"><figcaption>{t["cert"]}</figcaption></figure></div></section>
 <section class="sedes"><h2 data-split>{t["sedesH"]}</h2><div class="sedes-g">{sedi_html(l,base)}</div>
 <div class="dom"><h3>{t["domH"]}</h3><p>{t["domP"]}</p><a class="lk" href="{h}carta/?m=t">{t["domA"]}</a></div></section>{cta(l)}
-<dialog class="lb" aria-label="{t["gal"]}"><img alt=""><p></p><button class="x" data-lb="0" aria-label="{t["cerrar"]}"></button><button class="ar pv" data-lb="-1" aria-label="{t["ant"]}"></button><button class="ar nx" data-lb="1" aria-label="{t["sig"]}"></button></dialog>'''
+<dialog class="lbx" aria-label="{t["gal"]}"><img alt=""><p></p><button class="x" data-lb="0" aria-label="{t["cerrar"]}"></button><button class="ar pv" data-lb="-1" aria-label="{t["ant"]}"></button><button class="ar nx" data-lb="1" aria-label="{t["sig"]}"></button></dialog>'''
 
 def carta(l,base):
     t=T[l]; i3=LI[l]
@@ -164,7 +165,7 @@ def carta(l,base):
 
 def sedes(l,base):
     t=T[l]; h={"es":base,"it":base+"it/","en":base+"en/"}[l]
-    return f'''<section class="ph-h ph-s"><h1 data-split>{t["sedesH1"]}</h1></section><div class="fach img-r">{img("fachada","Il Ghiottone Napoletano, C/ de Sagunt 23",base,"100vw",False)}</div>
+    return f'''<section class="ph-h ph-s"><h1 data-split>{t["sedesH1"]}</h1></section><div class="fach"><div class="img-r">{img("fachada",t["galA"][1],base,"(min-width:900px) 58vw, 100vw",False)}</div><div class="img-r">{img("sala",t["galA"][0],base,"(min-width:900px) 40vw, 100vw",False)}</div></div>
 <section class="sedes"><div class="sedes-g">{sedi_html(l,base,"h2")}</div><div class="dom"><h3>{t["domH"]}</h3><p>{t["domP"]}</p><a class="lk" href="{h}carta/?m=t">{t["domA"]}</a></div></section>{cta(l)}'''
 
 for l in T:
@@ -177,3 +178,6 @@ for l in T:
 (O/"robots.txt").write_text("User-agent: *\nAllow: /\n"+("" if DEMO else f"Sitemap: {DOMAIN}/sitemap.xml\n"))
 (O/"sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join(f"<url><loc>{DOMAIN}/{'' if l=='es' else l+'/'}{p}</loc></url>" for l in T for _,p in PAGES)+"</urlset>")
 print("ok",V)
+
+t404="".join(f'<p lang="{k}">{x}</p>' for k,x in (("es","Esta página ya no está en la carta."),("it","Questa pagina non è più nel menù."),("en","This page is off the menu.")))
+(O/"404.html").write_text(f'''<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>404 · Il Ghiottone Napoletano</title><style>body{{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:14px;background:#0b0a0a;color:#fff;font:600 19px/1.4 system-ui;text-align:center;padding:24px}}svg{{width:min(80vw,460px);margin-bottom:20px}}p{{margin:0}}a{{margin-top:22px;background:#df1a22;color:#fff;padding:16px 28px;border-radius:14px;text-decoration:none}}</style></head><body>{(O/"assets/img/logo.svg").read_text()}{t404}<a href="{DOMAIN}/">Home</a></body></html>''',encoding="utf-8")
