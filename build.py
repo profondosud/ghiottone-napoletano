@@ -43,6 +43,9 @@ def shell(l,key,body,base,title,desc):
     intro='try{if(!location.hash&&!sessionStorage.getItem("i")&&!matchMedia("(prefers-reduced-motion:reduce)").matches){sessionStorage.setItem("i",1);i=1;d.classList.add("intro")}}catch(e){}' if key=="home" else ""
     logo=(O/"assets/img/logo.svg").read_text(); cl=iter(["l g","l w","l r","b1","b2","nap","vol"])
     logo=re.sub("<path",lambda m:f'<path class="{next(cl)}"',logo).replace(' role="img" aria-label="Il Ghiottone Napoletano"','')
+    lay=re.findall(r'<path class="[^"]*"[^>]*/>',logo); assert len(lay)==7
+    sv=lambda c,*k:f'<svg class="{c}" viewBox="40 360 1968 576">{"".join(lay[x] for x in k)}</svg>'
+    logo='<div class="ins">'+sv("y-g",0)+sv("y-w",1,2)+sv("y-1",3)+sv("y-2",4)+sv("y-n",5)+sv("y-v",6)+'</div>'
     splash=f'<div class="intro-s" aria-hidden="true"><div>{logo}<p>{t["wel"].rsplit(" Ghiottone",1)[0]}</p></div><svg class="hem" viewBox="0 0 1000 300" preserveAspectRatio="none"><path d="{SKY}"/></svg></div>' if key=="home" else ""
     return f'''<!doctype html>
 <html lang="{l}">
@@ -54,7 +57,7 @@ def shell(l,key,body,base,title,desc):
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:image" content="{DOMAIN}/assets/img/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="{DOMAIN}/{"" if l=="es" else l+"/"}{path}"><meta property="og:site_name" content="Il Ghiottone Napoletano"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="restaurant">
 <meta name="theme-color" content="#0b0a0a"><link rel="icon" href="{base}assets/img/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{base}assets/img/icon-180.png">
 <link rel="preload" href="{base}assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<script>(function(d){{d.classList.add("js");var i=0;{intro}setTimeout(function(){{d.classList.add("ready");d.classList.remove("intro")}},i?6000:2600)}})(document.documentElement)</script>
+<script>(function(d){{d.classList.add("js");if(!matchMedia("(hover:hover) and (min-width:900px)").matches)d.classList.add("lite");var i=0;{intro}setTimeout(function(){{d.classList.add("ready");d.classList.remove("intro")}},i?6000:2600)}})(document.documentElement)</script>
 <link rel="stylesheet" href="{base}assets/style.css?v={V}">
 <script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script>
 </head>
@@ -83,7 +86,7 @@ def shell(l,key,body,base,title,desc):
 <button type="submit" class="btn btn-wa">{IC["wa"]}{t["rSend"]}</button><p class="note" data-note>{t["rNota"]}</p>
 </form></dialog>
 <script id="cfg" type="application/json">{cfg}</script>
-<script defer src="{base}assets/js/gsap.min.js"></script><script defer src="{base}assets/js/ScrollTrigger.min.js"></script><script defer src="{base}assets/js/SplitText.min.js"></script><script defer src="{base}assets/app.js?v={V}" data-base="{base}"></script>
+<script defer src="{base}assets/app.js?v={V}" data-base="{base}"></script>
 </body></html>'''
 
 def sedi_html(l,base,tag="h3"):
@@ -95,6 +98,12 @@ def sedi_html(l,base,tag="h3"):
 <a class="big" href="tel:+{s["tel"]}">{fone(s["tel"])}</a>{t2}
 <div class="acts"><a class="btn btn-wa" href="https://wa.me/{s["tel"]}" rel="noopener">{IC["wa"]}{t["wa"]}</a><a class="btn btn-o" href="tel:+{s["tel"]}">{IC["tel"]}{t["llamar"]}</a><a class="btn btn-o" href="{maps(s)}" rel="noopener">{IC["map"]}{t["mapa"]}</a></div></article>'''
     return out
+def pedido(l,base,link=True):
+    from urllib.parse import quote
+    t=T[l]; h={"es":base,"it":base+"it/","en":base+"en/"}[l]
+    b="".join(f'<a class="btn btn-wa" href="https://wa.me/{s["tel"]}?text={quote(f"Hola, quiero hacer un pedido en {s['nome']}:"+chr(10))}" rel="noopener">{IC["wa"]}{e(s["nome"])}</a>' for s in SEDI)
+    a=f'<a class="lk" href="{h}carta/?m=t">{t["domA"]}</a>' if link else ""
+    return f'<div class="dom"{" id=pedido" if link else ""}><h3>{t["domH"]}</h3><p>{t["domP"]}</p><div class="ped">{b}</div>{a}</div>'
 def cta(l): 
     t=T[l]
     return f'<section class="cta"><svg class="edge" viewBox="0 0 1000 300" aria-hidden="true"><path d="{LAND}"/></svg><div class="cta-i"><h2 data-split>{t["ctaH"]}</h2><div class="ppl">{"".join(f"<button data-book={n}>{n}</button>" for n in range(2,9))}<button data-book="9" data-more aria-label="{t["masde"]}">+</button></div><p>{t["ctaP"]}</p></div></section>'
@@ -113,7 +122,7 @@ def home(l,base):
     allit={i["n"]:i for q in MENU if q["id"]!="pizzas" for i in q["items"]}; bur=allit["Burrata Croccante"]
     cards="".join(f'<li class="dish"><div class="ph">{img(a,n,base,"(min-width:900px) 46vw, 84vw")}</div><div class="cap"><h3>{e(n)}</h3><p>{e(desc(bur,l,True) if n=="Burrata" else desc(allit[n],l))}</p></div></li>' for a,n in dishes)
     return f'''<section class="hero"><div class="pin">
-<div class="photo">{img("mortadella",t["foto"],base,"(min-width:900px) 108vw, 172vw",False)}</div>
+<div class="photo"><picture><source media="(max-width:899px)" srcset="{base}assets/img/hero-movil-900.webp 900w, {base}assets/img/hero-movil-1400.webp 1400w" sizes="128vw" width="1920" height="1280">{img("mortadella",t["foto"],base,"108vw",False)}</picture></div>
 <div class="ground" aria-hidden="true"><svg viewBox="0 0 1000 300" preserveAspectRatio="none"><path d="{LAND}"/></svg><i></i></div>
 <div class="sky"><div class="sky-t"><h1 class="h-{l}"><span>{t["h1"][0]}</span> <span>{t["h1"][1]}</span></h1><p class="lead">{t["lead"]}</p></div>
 <svg class="ridge" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path class="fill" d="{SKY}"/><path class="line" pathLength="1" d="M0 278{RIDGE}"/></svg></div>
@@ -128,10 +137,10 @@ def home(l,base):
 <section class="gal" id="galeria"><h2 data-split>{t["galH"]}</h2><ul>{"".join(f'<li><button data-ph="{i}">{img(n,a,base,"(min-width:900px) 50vw, 100vw" if i==0 else "(min-width:900px) 25vw, 50vw")}</button></li>' for i,(n,a) in enumerate(zip(GAL,t["galA"])))}</ul></section>
 <section class="rev" id="resenas"><svg class="edge" viewBox="0 0 1000 300" aria-hidden="true"><path d="{LAND}"/></svg><div class="rev-i"><h2 data-split>{t["revH"]}</h2>
 <div class="rev-g"><p class="nota"><b>{GOOGLE[0].replace(",",".") if l=="en" else GOOGLE[0]}</b><span>{t["revG"].format(n=GOOGLE[1].replace(".",",") if l=="en" else GOOGLE[1])}</span></p><a class="lk" href="{maps(SEDI[0])}" rel="noopener">{t["revA"]}</a></div>
-<ul class="rl" tabindex="0" aria-label="{t["revH"]}">{"".join(f'<li><blockquote lang="{g}">{e(x)}</blockquote><p><b>{e(n)}</b>Google, {d[:4]}</p></li>' for n,g,d,x in sorted(REVIEWS,key=lambda r:r[1]!=("it" if l=="it" else "es")))}</ul>
+<ul class="rl" tabindex="0" aria-label="{t["revH"]}">{"".join(f'<li><blockquote lang="{g}">{e(x)}</blockquote><p><b>{e(n)}</b>{src}, {d[:4]}</p></li>' for src,(n,g,d,x) in sorted([("Google",r) for r in REVIEWS]+[(t["fonteW"],r) for r in TESTIMONI],key=lambda r:r[1][1]!=("it" if l=="it" else "es")))}</ul>
 <figure class="cert"><img src="{base}assets/img/restaurant-guru-2023.webp" width="828" height="1210" alt="{t["cert"]}" loading="lazy" decoding="async"><figcaption>{t["cert"]}</figcaption></figure></div></section>
 <section class="sedes"><h2 data-split>{t["sedesH"]}</h2><div class="sedes-g">{sedi_html(l,base)}</div>
-<div class="dom"><h3>{t["domH"]}</h3><p>{t["domP"]}</p><a class="lk" href="{h}carta/?m=t">{t["domA"]}</a></div></section>{cta(l)}
+{pedido(l,base)}</section>{cta(l)}
 <dialog class="lbx" aria-label="{t["gal"]}"><img alt=""><p></p><button class="x" data-lb="0" aria-label="{t["cerrar"]}"></button><button class="ar pv" data-lb="-1" aria-label="{t["ant"]}"></button><button class="ar nx" data-lb="1" aria-label="{t["sig"]}"></button></dialog>'''
 
 def carta(l,base):
@@ -155,7 +164,7 @@ def carta(l,base):
             tt=(s.get("tt") if m=="t" and s.get("tt") else s["t"])[i3]
             b+=f'<section class="cat" id="{pre}{s["id"]}"><div class="cat-h"><div class="img-r">{img(s["img"],tt,base,"(min-width:900px) 34vw, 100vw")}</div><h2>{tt}</h2>'+(f'<p>{t["extra"]}</p>' if s["id"]=="pizzas" else "")+f'</div><ul class="its">{items(s,m)}</ul><p class="none" hidden>{t["nada"]}</p></section>'
         b+=f'<section class="cat cat-d" id="{pre}bebidas"><div class="cat-h"><h2>{t["bebidas"]}</h2></div><div class="dgs">{drinks(DRINKS if m=="p" else DRINKS_T)}</div></section>'
-        return f'<div class="mode" data-m="{m}" id="m-{m}"{" hidden" if m=="t" else ""}><p class="mn">{t["localN"] if m=="p" else t["llevarN"]}</p>{b}</div>'
+        return f'<div class="mode" data-m="{m}" id="m-{m}"{" hidden" if m=="t" else ""}><p class="mn">{t["localN"] if m=="p" else t["llevarN"]}</p>{pedido(l,base,False) if m=="t" else ""}{b}</div>'
     used=sorted({a for s in MENU for i in s["items"] for a in i["a"]})
     fil="".join(f'<label><input type="checkbox" value="{a}"><span>{ALLERGENS[a][i3]}</span></label>' for a in used)
     return f'''<section class="ph-h"><h1 data-split>{t["cartaH"]}</h1>
@@ -166,7 +175,7 @@ def carta(l,base):
 def sedes(l,base):
     t=T[l]; h={"es":base,"it":base+"it/","en":base+"en/"}[l]
     return f'''<section class="ph-h ph-s"><h1 data-split>{t["sedesH1"]}</h1></section><div class="fach"><div class="img-r">{img("fachada",t["galA"][1],base,"(min-width:900px) 58vw, 100vw",False)}</div><div class="img-r">{img("sala",t["galA"][0],base,"(min-width:900px) 40vw, 100vw",False)}</div></div>
-<section class="sedes"><div class="sedes-g">{sedi_html(l,base,"h2")}</div><div class="dom"><h3>{t["domH"]}</h3><p>{t["domP"]}</p><a class="lk" href="{h}carta/?m=t">{t["domA"]}</a></div></section>{cta(l)}'''
+<section class="sedes"><div class="sedes-g">{sedi_html(l,base,"h2")}</div>{pedido(l,base)}</section>{cta(l)}'''
 
 for l in T:
     for k,p in PAGES:

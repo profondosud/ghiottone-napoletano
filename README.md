@@ -25,3 +25,8 @@ Dopo ogni modifica: `python3 build.py` (rigenera `docs/`), poi commit e push. No
 - Allergeni: carta del locale e volantino non coincidono per crocchè e arancino (sedano) e tiramisù (frutta a guscio). Il sito mostra l'unione dei due.
 
 Animazioni: GSAP (ScrollTrigger, SplitText) e Lenis, in locale. Font: Bricolage Grotesque e Figtree (licenza OFL), in locale. Nessun cookie né servizio esterno caricato.
+
+## Telefoni e tablet
+Su schermi touch (`.lite`) non si caricano GSAP né Lenis: le animazioni usano solo `transform` e `opacity`, e la hero scorre con CSS `animation-timeline`. Non aggiungere qui `clip-path`, maschere o effetti ricalcolati a ogni scroll: sono quelli che facevano andare la pagina a scatti.
+La foto hero da telefono è `hero-movil-900/1400.webp`, con la sfumatura già dentro l'immagine: se cambia la foto, va rigenerata.
+Gli ordini online aprono WhatsApp (`pedido()` in `build.py`).

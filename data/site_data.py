@@ -24,3 +24,11 @@ REVIEWS = [
  ("Sara Blanco","es","2022-05","Pizza casera de base fina estilo italiana, deliciosa. Buen servicio."),
  ("Rastas Perfectas Valencia","es","2022-05","Excelente comida y trato."),
 ]
+
+# Testimonianze della pagina "Nuestra Historia" del vecchio sito (fonte non indicata, NON sono di Google).
+# Escluse "Paul Trueman" e gli stemmi HTFG/HTF/GFA/LUA: sono contenuti finti della demo del tema WordPress Tastyc.
+TESTIMONI = [
+ ("Oscar Alemany","es","2022-03","Para todos aquellos que buscan algún restaurante italiano que se diferencie de todos los que actualmente están por Valencia, os recomiendo Ghiottone al 100%. Trato inmejorable, pizzas buenísimas, la mejor pasta carbonara que haya probado jamás. Os habéis ganado un cliente más"),
+ ("Andrea Igual","es","2021-12","Fuimos mi novio y yo por casualidad a comer en este fantastico restaurante. Nos trataron genial, la pizza estaba buenísima y la pasta también no defraudó para nada. Volveremos seguramente, muchas gracias a Giuseppe por habernos atendido tan bien!"),
+ ("Firmina Piedimonte","it","2022-02","Sono andata con delle amiche al Ghiottone per il mio compleanno, viste le bellissime recensioni che ha questo ristorante su Google. Non ci ha deluso per niente! La pizza era fantastica, i prezzi anche molto buoni, ritorneremo sicuramente"),
+]

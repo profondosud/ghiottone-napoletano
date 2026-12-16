@@ -144,3 +144,8 @@ X = {'es': {'wel': 'Bienvenido al Ghiottone Napoletano',
         'ant': 'Previous',
         'sig': 'Next'}}
 for _l in T: T[_l].update(X[_l])
+
+for _l,_o,_p,_w in (("es","Pide online","Elige tu local y se abre WhatsApp con el pedido empezado. Domicilio 3,00 €, pedido mínimo 15,00 €.","Web del restaurante"),
+ ("it","Ordina online","Scegli il locale e si apre WhatsApp con l'ordine già iniziato. Domicilio 3,00 €, ordine minimo 15,00 €.","Sito del ristorante"),
+ ("en","Order online","Choose your restaurant and WhatsApp opens with your order started. Delivery €3.00, minimum order €15.00.","Restaurant website")):
+    T[_l].update(domH=_o,domP=_p,fonteW=_w)
