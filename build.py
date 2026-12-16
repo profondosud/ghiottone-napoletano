@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Genera il sito in docs/ a partire da data/ e src/.  Uso: python3 build.py"""
-import sys,json,hashlib,shutil
+import sys,json,hashlib,shutil,re
 from html import escape as e
 from pathlib import Path
 R=Path(__file__).parent; sys.path.insert(0,str(R/"data"))
@@ -12,6 +12,7 @@ RIDGE="C105 212 228 124 305 54C342 117 382 136 430 136C544 136 561 10 663 10C772
 SKY=f'M0 0V278{RIDGE}V0Z'; LAND=f'M0 278{RIDGE}V301H0Z'
 PAGES=[("home",""),("carta","carta/"),("sedes","sedes/")]
 DIM={"mortadella":(1920,1280),"masa":(1344,816),"fachada":(1014,452),"postres":(1317,896)}
+from urllib.parse import quote_plus
 def price(p,l): return (f"€{p:.2f}" if l=="en" else f"{p:.2f} €".replace(".",","))
 def eur(s,l):
     s2=s.replace(",",".") if l=="en" else s
@@ -34,11 +35,15 @@ def shell(l,key,body,base,title,desc):
     path=dict(PAGES)[key]; h=home if home!="./" else ""
     lang="".join(f'<a href="{(base+("" if k=="es" else k+"/")+path) or "./"}" hreflang="{k}" lang="{k}"{" aria-current=true" if k==l else ""}>{k.upper()}</a>' for k in T)
     alt="".join(f'<link rel="alternate" hreflang="{k}" href="{DOMAIN}/{"" if k=="es" else k+"/"}{path}">' for k in T)
-    ld=[{"@context":"https://schema.org","@type":"Restaurant","name":f"Il Ghiottone Napoletano · {s['nome']}","servesCuisine":["Neapolitan","Italian","Pizza"],"telephone":"+"+s["tel"],"email":EMAIL,"url":DOMAIN,"hasMenu":f"{DOMAIN}/carta/","image":f"{DOMAIN}/assets/img/mortadella-l.webp","address":{"@type":"PostalAddress","streetAddress":s["via"],"postalCode":s["cap"][:5],"addressLocality":s["cap"][6:],"addressCountry":"ES"},**({"openingHours":["Mo-Th 20:00-23:30","Fr-Su 13:30-16:00","Fr-Su 20:00-00:00"]} if s["orari"] else {})} for s in SEDI]
-    cfg=json.dumps(dict(hours=HOURS,sedi={s["id"]:dict(tel=s["tel"],nome=s["nome"],orari=s["orari"]) for s in SEDI},t={k:t[k] for k in("abierto","cerrado","hasta","abre","platos","rClosed","rReq","rDirReq","rNota","rNota2")},lang=l),ensure_ascii=False)
+    ld=[{"@context":"https://schema.org","@type":"Restaurant","name":f"Il Ghiottone Napoletano · {s['nome']}","servesCuisine":["Neapolitan","Italian","Pizza"],"telephone":"+"+s["tel"],"email":EMAIL,"url":DOMAIN,"hasMenu":f"{DOMAIN}/carta/","image":f"{DOMAIN}/assets/img/mortadella-l.webp","address":{"@type":"PostalAddress","streetAddress":s["via"],"postalCode":s["cap"][:5],"addressLocality":s["cap"][6:],"addressCountry":"ES"},**({"openingHours":["Mo-Th 20:00-23:30","Fr-Su 13:30-16:00","Fr-Su 20:00-"+s["chiude_we"]]})} for s in SEDI]
+    cfg=json.dumps(dict(sedi={s["id"]:dict(tel=s["tel"],nome=s["nome"],h=ore(s)) for s in SEDI},t={k:t[k] for k in("abierto","cerrado","hasta","abre","platos","rClosed","rReq","rDirReq","rNota","rNota2")},lang=l),ensure_ascii=False)
     cur=lambda k:' aria-current="page"' if k==key else ''
     second=f'<a class="bb-a" href="{h}carta/">{t["carta"]}</a>' if key!="carta" else f'<a class="bb-a" href="{h}sedes/">{t["sedes"]}</a>'
     sede_r="".join(f'<label><input type="radio" name="sede" value="{s["id"]}"{" checked" if i==0 else ""}><span>{e(s["nome"])}</span></label>' for i,s in enumerate(SEDI))
+    intro='try{if(!location.hash&&!sessionStorage.getItem("i")&&!matchMedia("(prefers-reduced-motion:reduce)").matches){sessionStorage.setItem("i",1);i=1;d.classList.add("intro")}}catch(e){}' if key=="home" else ""
+    logo=(O/"assets/img/logo.svg").read_text(); cl=iter(["l g","l w","l r","b1","b2","nap","vol"])
+    logo=re.sub("<path",lambda m:f'<path class="{next(cl)}"',logo).replace(' role="img" aria-label="Il Ghiottone Napoletano"','')
+    splash=f'<div class="intro-s" aria-hidden="true"><div>{logo}<p>{t["wel"].rsplit(" Ghiottone",1)[0]}</p></div><svg class="hem" viewBox="0 0 1000 300" preserveAspectRatio="none"><path d="{SKY}"/></svg></div>' if key=="home" else ""
     return f'''<!doctype html>
 <html lang="{l}">
 <head>
@@ -49,17 +54,17 @@ def shell(l,key,body,base,title,desc):
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:image" content="{DOMAIN}/assets/img/og.jpg"><meta property="og:type" content="restaurant">
 <meta name="theme-color" content="#0b0a0a"><link rel="icon" href="{base}assets/img/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{base}assets/img/icon-180.png">
 <link rel="preload" href="{base}assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
-<script>document.documentElement.classList.add("js");setTimeout(function(){{document.documentElement.classList.add("ready")}},2600)</script>
+<script>(function(d){{d.classList.add("js");var i=0;{intro}setTimeout(function(){{d.classList.add("ready");d.classList.remove("intro")}},i?6000:2600)}})(document.documentElement)</script>
 <link rel="stylesheet" href="{base}assets/style.css?v={V}">
 <script type="application/ld+json">{json.dumps(ld,ensure_ascii=False)}</script>
 </head>
 <body class="p-{key}">
-<a class="skip" href="#main">{t["saltar"]}</a>
+{splash}<a class="skip" href="#main">{t["saltar"]}</a>
 <header class="nav"><a class="logo" href="{home}"><img src="{base}assets/img/logo.svg" width="1968" height="576" alt="Il Ghiottone Napoletano"></a>
-<nav class="nav-l" aria-label="{t["menu"]}"><a href="{h}carta/"{cur("carta")}>{t["carta"]}</a><a href="{h}sedes/"{cur("sedes")}>{t["sedes"]}</a></nav>
+<nav class="nav-l" aria-label="{t["menu"]}"><a href="{h}carta/"{cur("carta")}>{t["carta"]}</a><a href="{home}#historia">{t["hist"]}</a><a href="{home}#galeria">{t["gal"]}</a><a href="{h}sedes/"{cur("sedes")}>{t["sedes"]}</a></nav>
 <div class="langs">{lang}</div><button class="btn nav-r" data-book>{t["reservar"]}</button>
 <button class="burger" aria-expanded="false" aria-controls="mm" aria-label="{t["menu"]}"><i></i><i></i></button></header>
-<div class="mm" id="mm" inert><nav aria-label="{t["menu"]}"><a href="{h}carta/"{cur("carta")}>{t["carta"]}</a><a href="{h}sedes/"{cur("sedes")}>{t["sedes"]}</a><button data-book>{t["reservar"]}</button></nav>
+<div class="mm" id="mm" inert><nav aria-label="{t["menu"]}"><a href="{h}carta/"{cur("carta")}>{t["carta"]}</a><a href="{home}#historia">{t["hist"]}</a><a href="{home}#galeria">{t["gal"]}</a><a href="{h}sedes/"{cur("sedes")}>{t["sedes"]}</a><button data-book>{t["reservar"]}</button></nav>
 <div class="mm-f">{"".join(f'<a href="tel:+{s["tel"]}"><b>{e(s["nome"])}</b>{fone(s["tel"])}</a>' for s in SEDI)}<div class="langs">{lang}</div></div></div>
 <main id="main">{body}</main>
 <footer class="foot"><img src="{base}assets/img/logo-full.svg" width="1968" height="728" alt="Il Ghiottone Napoletano, Ristorante Pizzeria" loading="lazy"><p>{t["pie"]}</p>
@@ -84,7 +89,7 @@ def shell(l,key,body,base,title,desc):
 def sedi_html(l,base,tag="h3"):
     t=T[l]; out=""
     for s in SEDI:
-        hrs=(f'<p class="now" data-now></p><dl><div><dt>{t["lj"]}</dt><dd>20:00–23:30</dd></div><div><dt>{t["vd"]}</dt><dd>13:30–16:00<br>20:00–00:00</dd></div></dl>' if s["orari"] else f'<p class="hask">{t["horEl"]}</p>')
+        hrs=(f'<p class="now" data-now="{s["id"]}"></p><dl><div><dt>{t["lj"]}</dt><dd>20:00–23:30</dd></div><div><dt>{t["vd"]}</dt><dd>13:30–16:00<br>20:00–{s["chiude_we"]}</dd></div></dl>')
         t2=f'<a class="t2" href="tel:+{s["tel2"]}">{t["fijo"]} {fone(s["tel2"])}</a>' if s["tel2"] else ""
         out+=f'''<article class="sede" id="{s["id"]}"><{tag}>{e(s["nome"])}</{tag}><address>{e(s["via"])}<br>{e(s["cap"])}</address>{hrs}
 <a class="big" href="tel:+{s["tel"]}">{fone(s["tel"])}</a>{t2}
@@ -101,6 +106,7 @@ def desc(i,l,td=False):
         x=", ".join(ING[k][LI[l]] for k in i["ing"]); return x[0].upper()+x[1:]
     d=i["td"] if td and i["td"] else i["d"]; return d[LI[l]]
 
+GAL=["sala","burrata","panuozzo","rigatoni","bruschetta","pesto","postres"]
 def home(l,base):
     t=T[l]; h={"es":base,"it":base+"it/","en":base+"en/"}[l]
     dishes=[("montanara","Tris di Montanara"),("carbonara","Carbonara"),("mortadella","Mortadella e Pistacchio"),("cannolo","Cannolo Siciliano")]
@@ -112,13 +118,20 @@ def home(l,base):
 <svg class="ridge" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path class="fill" d="{SKY}"/><path class="line" pathLength="1" d="M0 278{RIDGE}"/></svg></div>
 <div class="hero-b"><a class="btn" href="{h}carta/">{t["ver"]}</a><button class="btn btn-g" data-book>{t["reservar"]}</button></div>
 </div></section>
-<section class="man"><p data-man>{t["man"]}</p></section>
+<section class="man" id="historia"><h2 data-split>{t["wel"]}</h2><p class="wel">{t["welP"]}</p><p class="mp" data-man>{t["man"]}</p></section>
 <section class="masa"><div class="masa-ph img-r">{img("masa",t["masaP"][:60],base,"(min-width:900px) 58vw, 100vw")}</div><div class="masa-t"><h2><b data-count="72">72</b><span>{t["masaH"]}</span></h2><p>{t["masaP"]}</p></div>
 <ul class="facts">{"".join(f"<li><b>{a}</b>{b}</li>" for a,b in t["masaF"])}</ul></section>
+<section class="ver"><h2 data-split>{t["verH"]}</h2><ol>{"".join(f"<li><h3>{a}</h3><p>{b}</p></li>" for a,b in t["ver3"])}</ol></section>
 <section class="platos"><div class="hd"><h2 data-split>{t["platosH"]}</h2><a class="lk" href="{h}carta/">{t["todos"]}</a></div><ul class="rail" tabindex="0" aria-label="{t["platosH"]}">{cards}</ul><div class="bar" aria-hidden="true"><i></i></div></section>
 <section class="band"><div class="band-ph">{img("fritti",t["bandP"],base)}</div><svg class="edge" viewBox="0 0 1000 300" aria-hidden="true"><path d="{SKY}"/></svg><div class="band-t"><h2 data-split>{t["bandH"][0]}<br>{t["bandH"][1]}</h2><p>{t["bandP"]}</p><a class="btn btn-g" href="{h}carta/#entrantes">{t["bandA"]}</a></div></section>
+<section class="gal" id="galeria"><h2 data-split>{t["galH"]}</h2><ul>{"".join(f'<li><button data-ph="{i}">{img(n,a,base,"(min-width:900px) 50vw, 100vw" if i==0 else "(min-width:900px) 25vw, 50vw")}</button></li>' for i,(n,a) in enumerate(zip(GAL,t["galA"])))}</ul></section>
+<section class="rev" id="resenas"><svg class="edge" viewBox="0 0 1000 300" aria-hidden="true"><path d="{LAND}"/></svg><div class="rev-i"><h2 data-split>{t["revH"]}</h2>
+<div class="rev-g"><p class="nota"><b>{GOOGLE[0].replace(",",".") if l=="en" else GOOGLE[0]}</b><span>{t["revG"].format(n=GOOGLE[1].replace(".",",") if l=="en" else GOOGLE[1])}</span></p><a class="lk" href="{maps(SEDI[0])}" rel="noopener">{t["revA"]}</a></div>
+<ul class="rl" tabindex="0" aria-label="{t["revH"]}">{"".join(f'<li><blockquote lang="{g}">{e(x)}</blockquote><p><b>{e(n)}</b>Google, {d[:4]}</p></li>' for n,g,d,x in REVIEWS)}</ul>
+<figure class="cert"><img src="{base}assets/img/restaurant-guru-2023.webp" width="828" height="1210" alt="{t["cert"]}" loading="lazy" decoding="async"><figcaption>{t["cert"]}</figcaption></figure></div></section>
 <section class="sedes"><h2 data-split>{t["sedesH"]}</h2><div class="sedes-g">{sedi_html(l,base)}</div>
-<div class="dom"><h3>{t["domH"]}</h3><p>{t["domP"]}</p><a class="lk" href="{h}carta/?m=t">{t["domA"]}</a></div></section>{cta(l)}'''
+<div class="dom"><h3>{t["domH"]}</h3><p>{t["domP"]}</p><a class="lk" href="{h}carta/?m=t">{t["domA"]}</a></div></section>{cta(l)}
+<dialog class="lb" aria-label="{t["gal"]}"><img alt=""><p></p><button class="x" data-lb="0" aria-label="{t["cerrar"]}"></button><button class="ar pv" data-lb="-1" aria-label="{t["ant"]}"></button><button class="ar nx" data-lb="1" aria-label="{t["sig"]}"></button></dialog>'''
 
 def carta(l,base):
     t=T[l]; i3=LI[l]

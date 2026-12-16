@@ -7,15 +7,15 @@ const RED=matchMedia("(prefers-reduced-motion: reduce)").matches,FINE=matchMedia
 const madrid=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Madrid",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date).map(x=>[x.type,x.value]));
   const iso=`${p.year}-${p.month}-${p.day}`;return{iso,min:+p.hour*60+ +p.minute,dow:new Date(iso+"T12:00Z").getUTCDay()}};
 const hm=m=>String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
-const now=()=>{const n=madrid(),h=C.hours[n.dow],on=h.find(([a,b])=>n.min>=a&&n.min<b);
-  const next=h.find(([a])=>a>n.min)||C.hours[(n.dow+1)%7][0];
-  $$("[data-now]").forEach(e=>{e.classList.toggle("on",!!on);e.textContent=on?`${T.abierto}, ${T.hasta} ${hm(on[1])}`:`${T.cerrado}, ${T.abre} ${hm(next[0])}`})};
+const now=()=>{const n=madrid();
+  $$("[data-now]").forEach(e=>{const H=C.sedi[e.dataset.now].h,h=H[n.dow],on=h.find(([a,b])=>n.min>=a&&n.min<b),next=h.find(([a])=>a>n.min)||H[(n.dow+1)%7][0];e.classList.toggle("on",!!on);e.textContent=on?`${T.abierto}, ${T.hasta} ${hm(on[1])}`:`${T.cerrado}, ${T.abre} ${hm(next[0])}`})};
 now();setInterval(now,60000);
 
 /* ---------- menu mobile ---------- */
 const mm=$("#mm"),bg=$(".burger"),nav=$(".nav");
 const menu=o=>{mm.classList.toggle("on",o);mm.inert=!o;nav.classList.toggle("menu",o);bg.setAttribute("aria-expanded",o);document.body.style.overflow=o?"hidden":""};
 bg.onclick=()=>menu(!mm.classList.contains("on"));addEventListener("keydown",e=>{if(e.key==="Escape"&&mm.classList.contains("on")){menu(false);bg.focus()}});
+$$("a",mm).forEach(a=>a.addEventListener("click",()=>menu(false)));
 addEventListener("pageshow",e=>{if(e.persisted)menu(false)});
 
 /* ---------- nav e barra in basso ---------- */
@@ -30,7 +30,7 @@ root.classList.add("nav-on");addEventListener("scroll",onS,{passive:true});onS()
 const dlg=$("#book"),f=$("form",dlg),out=f.elements.pers,dia=f.elements.dia,hora=f.elements.hora;let pers=2;
 const err=(k,m)=>{const e=$(`[data-e=${k}]`,f);e.hidden=!m;e.textContent=m||""};
 const slots=()=>{const n=madrid(),s=C.sedi[f.elements.sede.value],dow=new Date((dia.value||n.iso)+"T12:00Z").getUTCDay(),keep=hora.value;
-  const h=s.orari?C.hours[dow]:[[810,960],[1200,1440]],o=[];
+  const h=s.h[dow],o=[];
   for(const[a,b]of h)for(let m=a;m<=b-30;m+=15)if(dia.value!==n.iso||m>n.min+15)o.push(hm(m));
   hora.innerHTML=o.map(x=>`<option>${x}</option>`).join("");
   if(o.includes(keep))hora.value=keep;else if(o.includes("21:00"))hora.value="21:00";
@@ -65,12 +65,22 @@ if($(".sw")){
     $$(".chips a",m).forEach(a=>{const on=a.hash==="#"+cur;if(on&&!a.classList.contains("on")){const p=a.parentElement;p.scrollTo({left:a.offsetLeft-p.clientWidth/2+a.clientWidth/2,behavior:RED?"auto":"smooth"})}a.classList.toggle("on",on)})};
   addEventListener("scroll",spy,{passive:true});spy();
 }
+/* ---------- galleria ---------- */
+const lb=$(".lb");if(lb){const bs=$$("[data-ph]"),im=$("img",lb);let k=0;
+  const show=i=>{k=(i+bs.length)%bs.length;const s=$("img",bs[k]);im.src=s.src.replace(/-[sml]\.webp/,"-l.webp");im.alt=s.alt;$("p",lb).textContent=s.alt};
+  bs.forEach((b,i)=>b.onclick=()=>{show(i);lb.showModal()});$$("[data-lb]",lb).forEach(b=>b.onclick=()=>+b.dataset.lb?show(k+ +b.dataset.lb):lb.close());
+  lb.addEventListener("keydown",e=>{if(e.key==="ArrowRight")show(k+1);if(e.key==="ArrowLeft")show(k-1)});lb.addEventListener("click",e=>{if(e.target===lb)lb.close()});
+  let x0;lb.addEventListener("touchstart",e=>x0=e.touches[0].clientX,{passive:true});lb.addEventListener("touchend",e=>{const d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>45)show(k+(d<0?1:-1))})}
+/* ---------- intro ---------- */
+const sp0=$(".intro-s"),introDone=new Promise(ok=>{if(!root.classList.contains("intro")||!sp0)return ok();
+  sp0.addEventListener("pointerdown",()=>sp0.classList.add("go"));sp0.addEventListener("animationstart",e=>{if(e.target===sp0)setTimeout(ok,150)});
+  sp0.addEventListener("animationend",e=>{if(e.target===sp0)root.classList.remove("intro")});setTimeout(ok,4200)});
 /* ---------- rail ---------- */
 const rail=$(".rail");if(rail){const b=$(".bar i"),s=()=>{b.style.transform=`translateX(${rail.scrollLeft/(rail.scrollWidth-rail.clientWidth||1)*300}%)`};rail.addEventListener("scroll",s,{passive:true})}
 
 /* ---------- animazioni ---------- */
 const done=()=>root.classList.add("ready");
-if(RED||!window.gsap){done();return}
+if(RED||!window.gsap){introDone.then(done);return}
 gsap.registerPlugin(ScrollTrigger,SplitText);ScrollTrigger.config({ignoreMobileResize:true});
 if(FINE){const s=document.createElement("script");s.src=me.dataset.base+"assets/js/lenis.min.js";s.onload=()=>{const l=new Lenis({lerp:.11,anchors:true,prevent:n=>!!n.closest?.("dialog")});l.on("scroll",ScrollTrigger.update);gsap.ticker.add(t=>l.raf(t*1e3));gsap.ticker.lagSmoothing(0);dlg.addEventListener("close",()=>l.start())};document.head.append(s)}
 const start=()=>{
@@ -95,11 +105,11 @@ const start=()=>{
   $$(".img-r").forEach(b=>{const i=$("img",b);gsap.fromTo(b,{clipPath:"inset(0 0 100% 0)"},{clipPath:"inset(0 0 0% 0)",duration:1.3,ease:"expo.out",scrollTrigger:{trigger:b,start:"top 88%",once:true}});gsap.from(i,{scale:1.16,duration:1.6,ease:"expo.out",scrollTrigger:{trigger:b,start:"top 88%",once:true}})});
   $$("[data-count]").forEach(e=>{const o={v:0};gsap.to(o,{v:+e.dataset.count,ease:"none",onUpdate:()=>e.textContent=Math.round(o.v),scrollTrigger:{trigger:e,start:"top 95%",end:"top 60%",scrub:.5}})});
   const up=(s,t,x={})=>gsap.utils.toArray(s).length&&gsap.from(s,{y:46,opacity:0,duration:1,ease:"expo.out",stagger:.09,scrollTrigger:{trigger:t||s,start:"top 88%",once:true},...x});
-  up(".facts li",".facts");up(".dish",".rail",{y:0,x:90});up(".ppl button",".ppl",{scale:.7});$$(".sede").forEach(s=>up([s],s));
+  up(".facts li",".facts");up(".dish",".rail",{y:0,x:90});up(".ver li",".ver ol");up(".rl li",".rl");up(".gal li",".gal ul",{scale:.94,y:60});$(".cert")&&gsap.from(".cert img",{rotate:9,y:120,opacity:0,duration:1.2,ease:"expo.out",scrollTrigger:{trigger:".cert",start:"top 92%",once:true}});up(".ppl button",".ppl",{scale:.7});$$(".sede").forEach(s=>up([s],s));
   if($(".band-ph img"))gsap.fromTo(".band-ph img",{scale:1.14},{scale:1,ease:"none",scrollTrigger:{trigger:".band",start:"top bottom",end:"top top",scrub:true}});
-  $$(".cta .edge").forEach(e=>gsap.from(e,{yPercent:28,ease:"none",scrollTrigger:{trigger:e,start:"top bottom",end:"top 35%",scrub:true}}));
+  $$(".cta .edge,.rev .edge").forEach(e=>gsap.from(e,{yPercent:28,ease:"none",scrollTrigger:{trigger:e,start:"top bottom",end:"top 35%",scrub:true}}));
   if(FINE)$$(".btn,.ppl button").forEach(b=>{const x=gsap.quickTo(b,"x",{duration:.5,ease:"power3"}),y=gsap.quickTo(b,"y",{duration:.5,ease:"power3"});b.addEventListener("pointermove",e=>{const r=b.getBoundingClientRect();x((e.clientX-r.left-r.width/2)*.18);y((e.clientY-r.top-r.height/2)*.25)});b.addEventListener("pointerleave",()=>{x(0);y(0)})});
   $$("img[loading=lazy]").forEach(i=>i.complete||i.addEventListener("load",()=>{clearTimeout(window.__rf);window.__rf=setTimeout(()=>ScrollTrigger.refresh(),200)},{once:true}));
 };
-Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,900))]).then(start);
+Promise.all([introDone,Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,900))])]).then(start);
 })();

@@ -5,8 +5,22 @@ EMAIL = "ilghiottonenapoletanovlc@gmail.com"
 INSTAGRAM = "https://www.instagram.com/ilghiottonenapoletano/"
 FACEBOOK = "https://www.facebook.com/ilghiottonenapoletano"
 SEDI = [
- dict(id="valencia", nome="Valencia", via="C/ de Sagunt, 23", cap="46009 València", tel="34603687272", tel2="34960152519", orari=True),
- dict(id="eliana", nome="L'Eliana", via="Av. Pobla de Vallbona, 2", cap="46183 L'Eliana", tel="34626070763", tel2=None, orari=False),
+ dict(id="valencia", nome="Valencia", via="C/ de Sagunt, 23", cap="46009 València", tel="34603687272", tel2="34960152519", chiude_we="00:00", voto=4.5),
+ dict(id="eliana", nome="L'Eliana", via="Av. Pobla de Vallbona, 2", cap="46183 L'Eliana", tel="34626070763", tel2=None, chiude_we="23:30", voto=4.7),
 ]
-# giorno 0=domenica … 6=sabato, minuti dalla mezzanotte
-HOURS = {d: ([[1200,1410]] if d in (1,2,3,4) else [[810,960],[1200,1440]]) for d in range(7)}
+# giorno 0=domenica … 6=sabato, minuti dalla mezzanotte. Lun-gio 20:00-23:30; ven-dom 13:30-16:00 e 20:00-chiude_we
+# Valencia: orari del vecchio sito (Google indica 23:30 anche ven-dom: da confermare). L'Eliana: orari di Google, dic. 2026.
+def ore(s):
+    h=s["chiude_we"]; fine=1440 if h=="00:00" else int(h[:2])*60+int(h[3:])
+    return {d: ([[1200,1410]] if d in (1,2,3,4) else [[810,960],[1200,fine]]) for d in range(7)}
+# Google (dic. 2026): Valencia 4,5 con 2.351 recensioni. Aggiornare ogni tanto.
+GOOGLE = ("4,5", "2.300")
+# Recensioni Google già pubblicate sul vecchio sito, nella lingua originale
+REVIEWS = [
+ ("Sara Vivarini","es","2022-05","Unas pizzas que tampoco puedes encontrar tan fácil en Italia tanto están buenas. Precio óptimo y servicio aún más, gracias sobre todo a Guido por su impecable profesionalidad y su amabilidad."),
+ ("Itziar Vila","es","2022-05","Las mejores pizzas de Valencia! Además la ensalada de burrata nos sorprendió muchísimo. Estaba todo increíble! 100% recomendable, es más bonito de noche, para ir a cenar"),
+ ("Elisa Nespoli","it","2022-05","Superlativo! Ottima pizza e ottimo servizio. Prezzi molto onesti."),
+ ("Paolo Chinese","it","2022-04","Se sei ghiotto di pizza e sei a valenzia ci devi andaré, pizza napoletana Ben presentará e molto buona , io ho mangiato una pizza fritta veramente molti buona. Complimenti."),
+ ("Sara Blanco","es","2022-05","Pizza casera de base fina estilo italiana, deliciosa. Buen servicio."),
+ ("Rastas Perfectas Valencia","es","2022-05","Excelente comida y trato."),
+]

@@ -19,7 +19,8 @@ Dopo ogni modifica: `python3 build.py` (rigenera `docs/`), poi commit e push. No
 
 ## Da confermare con il ristorante
 - WhatsApp attivo su 603 687 272 (Valencia) e 626 070 763 (L'Eliana)
-- Orari di L'Eliana (poi `orari` in `data/site_data.py`)
+- Chiusura ven-dom a Valencia: il vecchio sito dice 00:00, Google 23:30 (`chiude_we` in `data/site_data.py`)
+- Pedido online (ghiottone.priorhq.com): non risponde, per questo non è linkato
 - Vini: la carta online è di novembre 2023
 - Allergeni: carta del locale e volantino non coincidono per crocchè e arancino (sedano) e tiramisù (frutta a guscio). Il sito mostra l'unione dei due.
 
