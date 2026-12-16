@@ -69,7 +69,7 @@ def shell(l,key,body,base,title,desc):
 <div class="sh-h"><h2 id="bk-h">{t["rH"]}</h2><button type="button" class="x" data-close aria-label="{t["cerrar"]}"></button></div>
 <fieldset class="seg"><legend>{t["rQ"]}</legend><div><label><input type="radio" name="tipo" value="mesa" checked><span>{t["rMesa"]}</span></label><label><input type="radio" name="tipo" value="llevar"><span>{t["rLlevar"]}</span></label><label><input type="radio" name="tipo" value="dom"><span>{t["rDom"]}</span></label></div></fieldset>
 <fieldset class="seg"><legend>{t["rSede"]}</legend><div>{sede_r}</div></fieldset>
-<div class="row f-mesa"><span class="lb" id="lp">{t["rPers"]}</span><div class="step" role="group" aria-labelledby="lp"><button type="button" data-st="-1" aria-label="{t["menos"]}">−</button><output name="pers">2</output><button type="button" data-st="1" aria-label="{t["mas"]}">+</button></div></div>
+<div class="row f-mesa"><span class="lb" id="lp">{t["rPers"]}</span><div class="step" role="group" aria-labelledby="lp"><button type="button" data-st="-1" aria-label="{t["menos"]}">−</button><input type="number" name="pers" value="2" min="1" max="60" inputmode="numeric" aria-labelledby="lp"><button type="button" data-st="1" aria-label="{t["mas"]}">+</button></div></div>
 <div class="two"><label class="fl">{t["rDia"]}<input type="date" name="dia" required></label><label class="fl">{t["rHora"]}<select name="hora"></select></label></div>
 <p class="err" data-e="hora" hidden></p>
 <label class="fl f-ped" hidden>{t["rPed"]}<textarea name="ped" rows="2" placeholder="2 Margherita, 1 Arancino…"></textarea></label>
@@ -92,7 +92,7 @@ def sedi_html(l,base,tag="h3"):
     return out
 def cta(l): 
     t=T[l]
-    return f'<section class="cta"><svg class="edge" viewBox="0 0 1000 300" aria-hidden="true"><path d="{LAND}"/></svg><div class="cta-i"><h2 data-split>{t["ctaH"]}</h2><div class="ppl">{"".join(f"<button data-book={n}>{n}</button>" for n in (2,3,4,5,6,8))}</div><p>{t["ctaP"]}</p></div></section>'
+    return f'<section class="cta"><svg class="edge" viewBox="0 0 1000 300" aria-hidden="true"><path d="{LAND}"/></svg><div class="cta-i"><h2 data-split>{t["ctaH"]}</h2><div class="ppl">{"".join(f"<button data-book={n}>{n}</button>" for n in range(2,9))}<button data-book="9" data-more aria-label="{t["masde"]}">+</button></div><p>{t["ctaP"]}</p></div></section>'
 
 def find(n):
     return next(i for s in MENU for i in s["items"] if i["n"]==n)

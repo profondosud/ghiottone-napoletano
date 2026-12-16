@@ -36,13 +36,14 @@ const slots=()=>{const n=madrid(),s=C.sedi[f.elements.sede.value],dow=new Date((
   if(o.includes(keep))hora.value=keep;else if(o.includes("21:00"))hora.value="21:00";
   hora.disabled=!o.length;err("hora",o.length?"":T.rClosed)};
 const tipo=()=>{const t=f.elements.tipo.value;$(".f-mesa",f).hidden=t!=="mesa";$(".f-ped",f).hidden=t==="mesa";$(".f-dir",f).hidden=t!=="dom";err("dir");$("[data-note]",f).textContent=t==="mesa"?T.rNota:T.rNota2};
-const setP=n=>{pers=Math.min(20,Math.max(1,n));out.value=pers};
+const setP=n=>{pers=Math.min(60,Math.max(1,Math.round(n)||1));out.value=pers};
 const open=n=>{menu(false);if(n)setP(n);const i=madrid().iso;dia.min=i;if(!dia.value||dia.value<i)dia.value=i;slots();dlg.showModal()};
-$$("[data-book]").forEach(b=>b.addEventListener("click",()=>open(+b.dataset.book||0)));
+out.addEventListener("change",()=>setP(+out.value));out.addEventListener("focus",()=>out.select());
+$$("[data-book]").forEach(b=>b.addEventListener("click",()=>{if("more"in b.dataset){f.elements.tipo.value="mesa";tipo()}open(+b.dataset.book||0);if("more"in b.dataset)out.focus()}));
 $$("[data-st]",f).forEach(b=>b.onclick=()=>setP(pers+ +b.dataset.st));
 $("[data-close]",dlg).onclick=()=>dlg.close();dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
 f.addEventListener("change",e=>{if(["sede","dia"].includes(e.target.name))slots();if(e.target.name==="tipo")tipo()});
-f.addEventListener("submit",e=>{e.preventDefault();const v=f.elements,t=v.tipo.value,s=C.sedi[v.sede.value],nom=v.nom.value.trim(),dir=v.dir.value.trim();
+f.addEventListener("submit",e=>{e.preventDefault();setP(+out.value);const v=f.elements,t=v.tipo.value,s=C.sedi[v.sede.value],nom=v.nom.value.trim(),dir=v.dir.value.trim();
   err("nom",nom?"":T.rReq);err("dir",t==="dom"&&!dir?T.rDirReq:"");if(!hora.value){slots();return}
   if(!nom)return v.nom.focus();if(t==="dom"&&!dir)return v.dir.focus();
   const d=new Intl.DateTimeFormat("es-ES",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"}).format(new Date(dia.value+"T12:00Z")),ped=v.ped.value.trim();
