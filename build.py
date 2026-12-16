@@ -64,10 +64,10 @@ def shell(l,key,body,base,title,desc):
 <body class="p-{key}">
 {splash}<a class="skip" href="#main">{t["saltar"]}</a>
 <header class="nav"><a class="logo" href="{home}"><img src="{base}assets/img/logo.svg" width="1968" height="576" alt="Il Ghiottone Napoletano"></a>
-<nav class="nav-l" aria-label="{t["menu"]}"><a href="{h}carta/"{cur("carta")}>{t["carta"]}</a><a href="{home}#historia">{t["hist"]}</a><a href="{home}#galeria">{t["gal"]}</a><a href="{h}sedes/"{cur("sedes")}>{t["sedes"]}</a></nav>
+<nav class="nav-l" aria-label="{t["menu"]}"><a href="{home}" data-home{cur("home")}>Home</a><a href="{h}carta/"{cur("carta")}>{t["carta"]}</a><a href="{h}sedes/"{cur("sedes")}>{t["sedes"]}</a></nav>
 <div class="langs">{lang}</div><button class="btn nav-r" data-book>{t["reservar"]}</button>
 <button class="burger" aria-expanded="false" aria-controls="mm" aria-label="{t["menu"]}"><i></i><i></i></button></header>
-<div class="mm" id="mm" inert><nav aria-label="{t["menu"]}"><a href="{h}carta/"{cur("carta")}>{t["carta"]}</a><a href="{home}#historia">{t["hist"]}</a><a href="{home}#galeria">{t["gal"]}</a><a href="{h}sedes/"{cur("sedes")}>{t["sedes"]}</a><button data-book>{t["reservar"]}</button></nav>
+<div class="mm" id="mm" inert><nav aria-label="{t["menu"]}"><a href="{home}" data-home{cur("home")}>Home</a><a href="{h}carta/"{cur("carta")}>{t["carta"]}</a><a href="{h}sedes/"{cur("sedes")}>{t["sedes"]}</a><button data-book>{t["reservar"]}</button></nav>
 <div class="mm-f">{"".join(f'<a href="tel:+{s["tel"]}"><b>{e(s["nome"])}</b>{fone(s["tel"])}</a>' for s in SEDI)}<div class="langs">{lang}</div></div></div>
 <main id="main">{body}</main>
 <footer class="foot"><img src="{base}assets/img/logo-full.svg" width="1968" height="728" alt="Il Ghiottone Napoletano, Ristorante Pizzeria" loading="lazy"><p>{t["pie"]}</p>

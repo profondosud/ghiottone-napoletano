@@ -27,6 +27,8 @@ const onS=()=>{tick=0;const y=scrollY,lock=mm.classList.contains("on");
 new IntersectionObserver(e=>{ctaIn=e[e.length-1].isIntersecting;onS()},{rootMargin:"-45% 0px -50% 0px"}).observe(cta);
 root.classList.add("nav-on");addEventListener("scroll",()=>{tick||(tick=requestAnimationFrame(onS))},{passive:true});onS();
 
+if(hero)$$("[data-home],.logo").forEach(e=>e.addEventListener("click",v=>{if(v.metaKey||v.ctrlKey)return;v.preventDefault();menu(false);scrollTo({top:0,behavior:RED?"auto":"smooth"})}));
+
 /* ---------- prenotazione -> WhatsApp ---------- */
 const dlg=$("#book"),f=$("form",dlg),out=f.elements.pers,dia=f.elements.dia,hora=f.elements.hora;let pers=2;
 const err=(k,m)=>{const e=$(`[data-e=${k}]`,f);e.hidden=!m;e.textContent=m||""};
