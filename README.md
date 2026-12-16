@@ -1,0 +1,26 @@
+# Il Ghiottone Napoletano — sito
+
+Sito statico in tre lingue (ES, IT, EN): Home, Carta, Locali. Pubblicato da GitHub Pages dalla cartella `docs/`.
+
+## Cosa modificare
+| Cosa | File |
+|---|---|
+| Piatti, prezzi, allergeni, bevande | `data/menu.py` |
+| Telefoni, indirizzi, orari, social | `data/site_data.py` |
+| Testi nelle tre lingue | `data/texts.py` |
+| Grafica e animazioni | `src/style.css`, `src/app.js` |
+
+Dopo ogni modifica: `python3 build.py` (rigenera `docs/`), poi commit e push. Non modificare a mano gli HTML in `docs/`.
+
+## Passaggio al dominio definitivo
+1. In `data/site_data.py` mettere `DEMO = False` (toglie il `noindex`) e rigenerare.
+2. Collegare il dominio al nuovo hosting. Il sito usa percorsi relativi: funziona su qualsiasi hosting statico.
+3. Reindirizzare i vecchi indirizzi: `/nuestra-historia` e `/galeria` → `/`, `/contacto` → `/sedes/`, PDF delle carte → `/carta/`.
+
+## Da confermare con il ristorante
+- WhatsApp attivo su 603 687 272 (Valencia) e 626 070 763 (L'Eliana)
+- Orari di L'Eliana (poi `orari` in `data/site_data.py`)
+- Vini: la carta online è di novembre 2023
+- Allergeni: carta del locale e volantino non coincidono per crocchè e arancino (sedano) e tiramisù (frutta a guscio). Il sito mostra l'unione dei due.
+
+Animazioni: GSAP (ScrollTrigger, SplitText) e Lenis, in locale. Font: Bricolage Grotesque e Figtree (licenza OFL), in locale. Nessun cookie né servizio esterno caricato.
