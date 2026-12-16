@@ -21,7 +21,7 @@ h2{font-size:clamp(44px,12vw,112px)}
 .spw-mask,.spl-mask{padding:.12em .04em .2em;margin:-.12em -.04em -.2em}
 /* nav */
 .nav{position:fixed;inset:0 0 auto;z-index:40;height:var(--nav);display:flex;align-items:center;gap:28px;padding:0 var(--px);transition:transform .5s var(--out),background .3s}
-.nav.solid{background:var(--k)}.nav.up{transform:translateY(-100%)}
+.nav.solid{background:var(--k)}.nav.menu{background:none}.nav.up{transform:translateY(-100%)}
 .logo{margin-right:auto}.logo img{width:132px}.logo{transition:opacity .3s}.nav.menu .logo{opacity:0;pointer-events:none}
 .nav-l,.nav .langs,.nav-r{display:none}.nav-l a{font-weight:600;text-decoration:none;padding:10px 0}.nav-l a[aria-current]{box-shadow:0 2px var(--r)}
 .langs a{display:inline-block;padding:10px 8px;font-weight:600;font-size:15px;text-decoration:none;color:var(--g)}.langs a[aria-current]{color:#fff;box-shadow:inset 0 -2px var(--v)}
