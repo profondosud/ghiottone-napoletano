@@ -111,7 +111,6 @@ def home(l,base):
 <div class="sky"><div class="sky-t"><h1 class="h-{l}"><span>{t["h1"][0]}</span> <span>{t["h1"][1]}</span></h1><p class="lead">{t["lead"]}</p></div>
 <svg class="ridge" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true"><path class="fill" d="{SKY}"/><path class="line" pathLength="1" d="M0 278{RIDGE}"/></svg></div>
 <div class="hero-b"><a class="btn" href="{h}carta/">{t["ver"]}</a><button class="btn btn-g" data-book>{t["reservar"]}</button></div>
-<p class="tag"><span>Mortadella e Pistacchio</span></p>
 </div></section>
 <section class="man"><p data-man>{t["man"]}</p></section>
 <section class="masa"><div class="masa-ph img-r">{img("masa",t["masaP"][:60],base,"(min-width:900px) 58vw, 100vw")}</div><div class="masa-t"><h2><b data-count="72">72</b><span>{t["masaH"]}</span></h2><p>{t["masaP"]}</p></div>

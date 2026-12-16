@@ -88,8 +88,7 @@ const start=()=>{
       .from(".hero-b>*",{y:40,opacity:0,duration:.8,stagger:.08},1.35).timeScale(fast);
     gsap.timeline({defaults:{ease:"none"},scrollTrigger:{trigger:hero,start:"top top",end:"bottom bottom",scrub:true,invalidateOnRefresh:true}})
       .to(sky,{y:()=>-sky.offsetHeight-20,duration:.8},0)
-      .to(".photo",{y:()=>FINE?0:-innerHeight*.14,scale:FINE?1.08:1.16,duration:1},0)
-      .fromTo(".tag",{opacity:0,y:30},{opacity:1,y:0,duration:.2},.74);
+      .to(".photo",{y:()=>FINE?0:-innerHeight*.1,scale:FINE?1.08:1.16,duration:1},0);
   }else done();
   $$("[data-split]").forEach(h=>SplitText.create(h,{type:"lines,words",mask:"lines",linesClass:"spl",autoSplit:true,onSplit:s=>gsap.from(s.words,{yPercent:135,duration:1.1,ease:"expo.out",stagger:.05,scrollTrigger:{trigger:h,start:"top 90%",once:true}})}));
   $$("[data-man]").forEach(p=>{const s=SplitText.create(p,{type:"words"});gsap.fromTo(s.words,{opacity:.2},{opacity:1,stagger:.1,ease:"none",scrollTrigger:{trigger:p,start:"top 78%",end:"bottom 55%",scrub:true}})});
